@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>FileSorter</title>
+    <style>
+        :root {
+            --bg: #f7f8fb;
+            --card: #fff;
+            --tx: #1d2330;
+            --mut: #7a8296;
+            --bd: #e4e7ef;
+            --pri: #4f6bed;
+            --pri2: #eef1ff;
+            --ok: #e3f4e0;
+            --ok2: #bfe5b8;
+            --ok3: #8fd283;
+            --sh: 0 8px 28px #1d233022
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #12151c;
+                --card: #1c2029;
+                --tx: #e8ebf3;
+                --mut: #8f97ab;
+                --bd: #2b303d;
+                --pri: #7b93ff;
+                --pri2: #252d4a;
+                --ok: #22392a;
+                --ok2: #2d5a39;
+                --ok3: #3b7a4b;
+                --sh: 0 8px 28px #0008
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            font: 14px/1.45 system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--tx)
+        }
+
+        header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 16px 24px;
+            max-width: 1000px;
+            margin: auto
+        }
+
+        h1 {
+            font-size: 16px;
+            margin: 0 8px 0 0
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            border: 1px solid var(--bd);
+            background: var(--card);
+            padding: 7px 14px;
+            border-radius: 9px;
+            cursor: pointer
+        }
+
+        button:hover {
+            border-color: var(--pri)
+        }
+
+        button.pri {
+            background: var(--pri);
+            border-color: var(--pri);
+            color: #fff;
+            font-weight: 600
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: default
+        }
+
+        input,
+        select {
+            border: 1px solid var(--bd);
+            background: var(--card);
+            border-radius: 9px;
+            padding: 7px 10px
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--pri2);
+            border-color: var(--pri)
+        }
+
+        #fold {
+            font-weight: 600
+        }
+
+        #stat,
+        .mut {
+            color: var(--mut)
+        }
+
+        #welcome {
+            min-height: 70vh;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 24px
+        }
+
+        #welcome h2 {
+            margin: 8px 0
+        }
+
+        #welcome p {
+            color: var(--mut);
+            margin: 0 0 20px
+        }
+
+        #welcome .big {
+            font-size: 56px
+        }
+
+        #pickw {
+            padding: 12px 28px;
+            font-size: 15px
+        }
+
+        #app {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 24px 24px
+        }
+
+        .tabs {
+            display: inline-flex;
+            background: var(--bd);
+            padding: 3px;
+            border-radius: 12px;
+            margin-bottom: 16px
+        }
+
+        .tabs button {
+            border: none;
+            background: none;
+            border-radius: 9px;
+            color: var(--mut)
+        }
+
+        .tabs .on {
+            background: var(--card);
+            color: var(--tx);
+            font-weight: 600;
+            box-shadow: 0 1px 4px #0002
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 14px
+        }
+
+        details.set {
+            margin-bottom: 14px
+        }
+
+        details summary {
+            cursor: pointer;
+            color: var(--mut);
+            padding: 4px 0
+        }
+
+        details .row {
+            margin: 8px 0 0
+        }
+
+        .cols {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap
+        }
+
+        .cal {
+            width: 400px;
+            max-width: 100%
+        }
+
+        .per {
+            flex: 1;
+            min-width: 260px
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px
+        }
+
+        .nav b {
+            flex: 1;
+            text-align: center;
+            font-weight: 600
+        }
+
+        .nav button {
+            padding: 4px 10px;
+            border: none;
+            background: var(--bg)
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px
+        }
+
+        .wd {
+            text-align: center;
+            color: var(--mut);
+            font-size: 11px;
+            padding-bottom: 2px
+        }
+
+        .day {
+            aspect-ratio: 1;
+            border-radius: 9px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            padding: 3px 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background-color: var(--bg);
+            overflow: hidden
+        }
+
+        .day:hover {
+            border-color: var(--bd)
+        }
+
+        .day.has {
+            background-color: var(--ok)
+        }
+
+        .day.h2 {
+            background-color: var(--ok2)
+        }
+
+        .day.h3 {
+            background-color: var(--ok3)
+        }
+
+        .day.e {
+            visibility: hidden
+        }
+
+        .day span {
+            font-size: 11px;
+            font-weight: 600;
+            background: #0006;
+            color: #fff;
+            border-radius: 4px;
+            padding: 0 4px
+        }
+
+        .day i {
+            position: absolute;
+            right: 3px;
+            bottom: 3px;
+            font-style: normal;
+            font-size: 10px;
+            background: #000a;
+            color: #fff;
+            border-radius: 9px;
+            padding: 0 6px
+        }
+
+        .day.rng {
+            border-color: var(--pri);
+            background-color: var(--pri2)
+        }
+
+        .day.sel {
+            border-color: var(--pri);
+            box-shadow: 0 0 0 2px var(--pri) inset
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 10px 0;
+            flex-wrap: wrap
+        }
+
+        .p {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 6px 0
+        }
+
+        .p input {
+            flex: 1
+        }
+
+        .p button {
+            border: none;
+            background: none;
+            color: var(--mut)
+        }
+
+        #plan {
+            position: sticky;
+            bottom: 14px;
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: var(--sh)
+        }
+
+        #plan .row {
+            margin: 0
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: 5px 8px;
+            border-bottom: 1px solid var(--bd)
+        }
+
+        th {
+            color: var(--mut);
+            font-weight: 500
+        }
+
+        .sc {
+            max-height: 240px;
+            overflow: auto;
+            margin-top: 6px
+        }
+
+        #busy {
+            position: fixed;
+            inset: 0;
+            background: #0007;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9
+        }
+
+        #busy div {
+            background: var(--card);
+            padding: 22px 28px;
+            border-radius: 14px;
+            min-width: 300px
+        }
+
+        progress {
+            width: 100%
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>📂 FileSorter</h1><button id="pick" hidden>Change folder…</button><span id="fold"></span><span
+            id="stat"></span>
+        <span style="flex:1"></span><button id="undo" hidden>↩ Undo last run</button>
+    </header>
+    <section id="welcome">
+        <div>
+            <div class="big">📂</div>
+            <h2>Sort your files by type &amp; date</h2>
+            <p>Choose a folder to get started. Everything stays on your computer.</p><button id="pickw"
+                class="pri">Choose folder…</button>
+        </div>
+    </section>
+    <div id="app" hidden>
+        <nav class="tabs"><button data-m="sort" class="on">Sort by type &amp; date</button><button
+                data-m="unsort">Unsort</button><button data-m="period">Re-sort by period 📅</button></nav>
+        <main>
+            <details class="set">
+                <summary>⚙ Settings</summary>
+                <div class="row"><label>Dates by <select id="dm">
+                            <option value="x">Photo taken (EXIF), else modified</option>
+                            <option value="m">Modified</option>
+                        </select></label>
+                    <label><input type="checkbox" id="copy"> Copy (keep originals)</label>
+                    <label><input type="checkbox" id="clean" checked> Remove empty folders afterwards</label>
+                </div>
+            </details>
+            <section class="panel" id="p-sort">
+                <div class="row"><label>Folder order <select id="lay">
+                            <option value="td">Type / Year / Month</option>
+                            <option value="dt">Year / Month / Type</option>
+                        </select></label>
+                    <label><input type="checkbox" id="sub"> Include files in subfolders</label>
+                </div>
+                <div class="mut">Files are grouped into folders by type and date.</div>
+            </section>
+            <section class="panel" id="p-unsort" hidden><b>Unsort</b>
+                <div class="mut">Brings every file from the subfolders back to the main folder. Then use “Re-sort by
+                    period”.</div>
+            </section>
+            <section class="panel" id="p-period" hidden>
+                <div class="cols">
+                    <div class="cal">
+                        <div class="row" style="margin-top:0"><label>File type <select id="pt"></select></label></div>
+                        <div class="nav"><button id="py">«</button><button id="pm">‹</button><b id="ct"></b><button
+                                id="nm">›</button><button id="ny">»</button></div>
+                        <div id="grid"></div>
+                        <div class="mut" style="margin-top:8px">Click a start day, then an end day. Greener = more
+                            files.</div>
+                        <div class="row"><input id="a" size="10" placeholder="From"><input id="b" size="10"
+                                placeholder="To"><button id="wm">Whole month</button></div>
+                        <div class="row"><input id="nmn" placeholder="Folder name" style="flex:1"><button id="add"
+                                class="pri">Add period</button></div>
+                        <div id="si" class="mut"></div>
+                    </div>
+                    <div class="per"><b>Periods</b> <span class="mut">(each becomes its own folder, rename
+                            freely)</span>
+                        <div id="pl"></div>
+                        <div class="mut" style="margin-top:10px">Overlaps: the earlier period wins. Other files stay
+                            put.</div>
+                    </div>
+                </div>
+            </section>
+            <footer id="plan">
+                <div class="row"><b id="sum"></b><span style="flex:1"></span><button id="go" class="pri"
+                        disabled>Organize</button></div>
+                <details>
+                    <summary>Preview files</summary>
+                    <div class="sc">
+                        <table id="tb"></table>
+                    </div>
+                </details>
+            </footer>
+        </main>
+    </div>
+    <div id="busy" hidden>
+        <div>
+            <p id="bt"></p><progress id="bp" value="0" max="1"></progress>
+        </div>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), LOG = "organize_log.json";
+        const TYPES = { Images: "jpg jpeg png gif bmp webp svg heic tiff ico", Videos: "mp4 mkv mov avi wmv flv webm m4v", Audio: "mp3 wav flac aac ogg m4a wma", Documents: "pdf doc docx txt rtf odt md epub", Spreadsheets: "xls xlsx csv ods tsv", Presentations: "ppt pptx odp key", Archives: "zip rar 7z tar gz bz2 xz", Code: "py js ts html css java c cpp cs go rs php json xml sql sh ipynb yml yaml", Installers: "exe msi dmg pkg deb rpm apk", Fonts: "ttf otf woff woff2" };
+        const EXT = {}; for (const [t, s] of Object.entries(TYPES)) s.split(" ").forEach(e => EXT[e] = t);
+        const typeOf = n => EXT[n.split(".").pop().toLowerCase()] || "Others";
+        const now = new Date(), S = { root: null, files: [], mode: "sort", periods: [], a: null, b: null, auto: "", y: now.getFullYear(), m: now.getMonth(), th: new Map(), plan: [] };
+        const pad = n => String(n).padStart(2, "0"), ds = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const fd = f => $("#dm").value === "x" && f.exif ? f.exif : f.mod, esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const cname = s => s.replace(/[\\/:*?"<>|]/g, "").trim();
+        $("#pt").innerHTML = ["Images", ...Object.keys(TYPES).filter(t => t != "Images"), "Others", "All types"].map(t => `<option>${t}</option>`).join("");
+        const ptOk = f => $("#pt").value === "All types" || f.type === $("#pt").value;
+
+        /* EXIF date taken (JPEG) */
+        async function exif(file) {
+            try {
+                const dv = new DataView(await file.slice(0, 131072).arrayBuffer()); if (dv.getUint16(0) !== 0xFFD8) return null; let p = 2;
+                while (p + 4 < dv.byteLength) {
+                    const mk = dv.getUint16(p), len = dv.getUint16(p + 2); if (mk === 0xFFE1 && dv.getUint32(p + 4) === 0x45786966) return tiff(dv, p + 10);
+                    if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) return null; p += 2 + len
+                }
+            } catch (e) { } return null
+        }
+        function tiff(dv, b) {
+            const le = dv.getUint16(b) === 0x4949, u16 = o => dv.getUint16(b + o, le), u32 = o => dv.getUint32(b + o, le);
+            const ifd = o => { const n = u16(o), r = {}; for (let i = 0; i < n; i++) { const e = o + 2 + i * 12; r[u16(e)] = { c: u32(e + 4), v: u32(e + 8), e: e + 8 } } return r };
+            const str = x => { const o = x.c <= 4 ? x.e : x.v; let s = ""; for (let i = 0; i < x.c - 1; i++)s += String.fromCharCode(dv.getUint8(b + o + i)); return s };
+            const d0 = ifd(u32(4)); let s = null; if (d0[0x8769]) { const x = ifd(d0[0x8769].v); s = x[0x9003] ? str(x[0x9003]) : x[0x9004] ? str(x[0x9004]) : null }
+            if (!s && d0[0x0132]) s = str(d0[0x0132]); const m = s && s.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null
+        }
+
+        /* busy overlay */
+        const busy = (t, v, m) => { $("#busy").hidden = !t; if (t) { $("#bt").textContent = t; $("#bp").max = m || 1; $("#bp").value = v || 0 } };
+        const tick = () => new Promise(r => setTimeout(r));
+
+        /* scanning */
+        async function scan(dir, path) {
+            for await (const [name, h] of dir.entries()) {
+                if (name.startsWith(".") || name === LOG) continue;
+                if (h.kind === "directory") { await scan(h, [...path, name]); continue }
+                const file = await h.getFile(), f = { name, path, dir, h, type: typeOf(name), mod: new Date(file.lastModified) };
+                if (/\.jpe?g$/i.test(name)) f.exif = await exif(file); S.files.push(f); if (S.files.length % 25 == 0) { busy(`Scanning… ${S.files.length} files`); await tick() }
+            }
+        }
+        async function rescan() {
+            busy("Scanning…"); S.files = []; S.th.clear(); await scan(S.root, []);
+            try { await S.root.getFileHandle(LOG); $("#undo").hidden = false } catch { $("#undo").hidden = true }
+            $("#welcome").hidden = true; $("#app").hidden = false; $("#pick").hidden = false; $("#fold").textContent = "📁 " + S.root.name; $("#stat").textContent = S.files.length + " files"; busy(); refresh()
+        }
+
+        /* planning */
+        function makePlan() {
+            const taken = new Set(S.files.map(f => [...f.path, f.name].join("/").toLowerCase())), out = [], seen = new Set();
+            const add = (f, to) => {
+                if (f.path.join("/") === to.join("/")) return; let n = f.name, i = 1; const k = () => [...to, n].join("/").toLowerCase();
+                while (taken.has(k())) { const d = f.name.lastIndexOf("."); n = (d > 0 ? f.name.slice(0, d) : f.name) + "_" + i++ + (d > 0 ? f.name.slice(d) : "") } taken.add(k()); out.push({ f, to, n })
+            };
+            if (S.mode === "sort") for (const f of S.files) { if (f.path.length && !$("#sub").checked) continue; const d = fd(f), y = "" + d.getFullYear(), ym = y + "-" + pad(d.getMonth() + 1); add(f, $("#lay").value === "td" ? [f.type, y, ym] : [y, ym, f.type]) }
+            else if (S.mode === "unsort") { for (const f of S.files) if (f.path.length) add(f, []) }
+            else { for (const p of S.periods) for (const f of S.files) { if (seen.has(f) || !ptOk(f)) continue; const d = ds(fd(f)); if (d >= p.from && d <= p.to) { seen.add(f); add(f, [p.name]) } } }
+            return out
+        }
+        function drawPlan() {
+            const p = S.plan = S.root ? makePlan() : [], g = {}; p.forEach(x => { const k = x.to.join(" / ") || "(main folder)"; g[k] = (g[k] || 0) + 1 });
+            $("#sum").textContent = !S.root ? "" : p.length ? `${p.length} file(s) will be ${$("#copy").checked ? "copied" : "moved"} into ${Object.keys(g).length} folder(s)` : "Nothing to do.";
+            $("#go").disabled = !p.length; $("#tb").innerHTML = p.length ? "<tr><th>File</th><th>Date</th><th>Goes to</th></tr>" + p.slice(0, 300).map(x => `<tr><td>${esc(x.f.name)}</td><td>${ds(fd(x.f))}</td><td>${esc(x.to.join(" / ") || "(main folder)")}</td></tr>`).join("") + (p.length > 300 ? `<tr><td colspan=3 class=mut>…and ${p.length - 300} more</td></tr>` : "") : ""
+        }
+
+        /* calendar */
+        function thumb(f, cell) {
+            if (S.th.has(f)) { cell.style.backgroundImage = S.th.get(f); return }
+            f.h.getFile().then(file => createImageBitmap(file, { resizeWidth: 90, resizeQuality: "low" })).then(bm => {
+                const c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; c.getContext("2d").drawImage(bm, 0, 0);
+                const u = `url(${c.toDataURL("image/jpeg", .6)})`; S.th.set(f, u); cell.style.backgroundImage = u
+            }).catch(() => { })
+        }
+        function drawCal() {
+            const by = {}; S.files.filter(ptOk).forEach(f => (by[ds(fd(f))] ??= []).push(f));
+            const first = (new Date(S.y, S.m, 1).getDay() + 6) % 7, dim = new Date(S.y, S.m + 1, 0).getDate(); let h = "", tot = 0;
+            ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].forEach(w => h += `<div class=wd>${w}</div>`); for (let i = 0; i < first; i++)h += "<div class='day e'></div>";
+            for (let d = 1; d <= dim; d++) {
+                const k = `${S.y}-${pad(S.m + 1)}-${pad(d)}`, n = (by[k] || []).length; tot += n;
+                const cl = ["day", n ? "has" : "", n > 9 ? "h3" : n > 2 ? "h2" : "", k === S.a || k === S.b ? "sel" : S.a && S.b && k > S.a && k < S.b ? "rng" : ""].join(" "); h += `<div class="${cl}" data-d="${k}"><span>${d}</span>${n ? `<i>${n}</i>` : ""}</div>`
+            }
+            $("#grid").innerHTML = h; $("#ct").textContent = new Date(S.y, S.m, 1).toLocaleString(undefined, { month: "long", year: "numeric" }) + ` · ${tot} files`;
+            $("#grid").querySelectorAll("[data-d]").forEach(c => { const im = (by[c.dataset.d] || []).find(f => f.type === "Images"); if (im) thumb(im, c) })
+        }
+        function setSel() {
+            const a = S.a, b = S.b || S.a; $("#a").value = a || ""; $("#b").value = b || "";
+            if (a) {
+                const n = S.files.filter(f => ptOk(f) && ds(fd(f)) >= a && ds(fd(f)) <= b).length, nm = `${$("#pt").value} ${a === b ? a : a + " to " + b}`;
+                $("#si").textContent = `${n} file(s) in ${a} → ${b}`; if ($("#nmn").value === "" || $("#nmn").value === S.auto) $("#nmn").value = nm; S.auto = nm
+            } drawCal()
+        }
+        const nav = (y, m) => { S.m += m; S.y += y + Math.floor(S.m / 12); S.m = (S.m % 12 + 12) % 12; drawCal() };
+        function drawPer() { $("#pl").innerHTML = S.periods.map((p, i) => `<div class=p><input data-i="${i}" value="${esc(p.name)}"><span class=mut>${p.from === p.to ? p.from : p.from + " → " + p.to} · ${S.files.filter(f => ptOk(f) && ds(fd(f)) >= p.from && ds(fd(f)) <= p.to).length}</span><button data-x="${i}">✕</button></div>`).join("") || "<div class=mut>No periods yet. Pick dates, then click “Add period”.</div>" }
+        function refresh() { if (S.root) { drawCal(); drawPer() } drawPlan() }
+
+        /* actions */
+        const dirAt = async (r, parts, c = true) => { let h = r; for (const p of parts) h = await h.getDirectoryHandle(p, { create: c }); return h };
+        const wr = async (h, data) => { const w = await h.createWritable(); await w.write(data); await w.close() };
+        async function prune(dir) { let n = 0; for await (const [name, h] of dir.entries()) { if (h.kind === "directory") { if (await prune(h)) await dir.removeEntry(name, { recursive: true }); else n++ } else if (!/^(\.ds_store|thumbs\.db|desktop\.ini)$/i.test(name)) n++ } return n === 0 }
+        async function apply() {
+            const p = S.plan, copy = $("#copy").checked, log = []; let err = 0;
+            if (!confirm(`${copy ? "Copy" : "Move"} ${p.length} file(s)? You can undo this afterwards.`)) return;
+            for (let i = 0; i < p.length; i++) {
+                const { f, to, n } = p[i]; busy(`${copy ? "Copying" : "Moving"} ${i + 1}/${p.length}`, i, p.length);
+                try {
+                    const d = await dirAt(S.root, to), nh = await d.getFileHandle(n, { create: true }); await wr(nh, await f.h.getFile()); if (!copy) await f.dir.removeEntry(f.name);
+                    log.push({ from: [...f.path, f.name].join("/"), to: [...to, n].join("/"), copy })
+                } catch (e) { err++; console.error(e) } if (i % 10 == 0) await tick()
+            }
+            if (log.length) await wr(await S.root.getFileHandle(LOG, { create: true }), JSON.stringify(log, null, 1));
+            if ($("#clean").checked && !copy) { busy("Removing empty folders…"); await prune(S.root) }
+            await rescan(); alert(`Done: ${log.length} file(s) organized.` + (err ? ` ${err} failed (see console).` : ""))
+        }
+        async function undo() {
+            if (!confirm("Undo the last run?")) return; busy("Undoing…"); let n = 0;
+            try {
+                const log = JSON.parse(await (await (await S.root.getFileHandle(LOG)).getFile()).text()).reverse();
+                for (const e of log) {
+                    try {
+                        const to = e.to.split("/"), nm = to.pop(), dTo = await dirAt(S.root, to, false); if (e.copy) { await dTo.removeEntry(nm); n++; continue }
+                        const from = e.from.split("/"), fn = from.pop(), dF = await dirAt(S.root, from), file = await (await dTo.getFileHandle(nm)).getFile(); let k = fn;
+                        for (; ;) { try { await dF.getFileHandle(k); k = "restored_" + k } catch { break } } await wr(await dF.getFileHandle(k, { create: true }), file); await dTo.removeEntry(nm); n++
+                    } catch (x) { console.error(x) }
+                }
+                await prune(S.root); await S.root.removeEntry(LOG)
+            } catch (x) { alert("Could not undo: " + x.message) }
+            await rescan(); alert(`Undone: ${n} file(s).`)
+        }
+
+        /* wiring */
+        $("#pick").onclick = async () => {
+            if (!window.showDirectoryPicker) return alert("This needs Chrome or Edge on a computer (File System Access API).");
+            try {
+                S.root = await showDirectoryPicker({ mode: "readwrite" }); S.periods = []; S.a = S.b = null; await rescan();
+                const last = S.files.length && S.files.reduce((x, y) => fd(x) > fd(y) ? x : y); if (last) { S.y = fd(last).getFullYear(); S.m = fd(last).getMonth(); drawCal() }
+            } catch (e) { busy(); if (e.name !== "AbortError") alert("Could not open that folder: " + e.message + "\nChrome blocks folders like Downloads itself; pick a subfolder instead.") }
+        };
+        document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+            S.mode = b.dataset.m; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+            ["sort", "unsort", "period"].forEach(m => $("#p-" + m).hidden = m !== S.mode); refresh()
+        });
+        ["dm", "lay", "sub", "copy", "pt"].forEach(i => $("#" + i).onchange = () => { S.a = S.b = null; $("#si").textContent = ""; refresh() });
+        $("#grid").onclick = e => { const c = e.target.closest("[data-d]"); if (!c) return; const d = c.dataset.d; if (!S.a || S.b) [S.a, S.b] = [d, null]; else[S.a, S.b] = [S.a, d].sort(); setSel() };
+        $("#a").onchange = $("#b").onchange = () => { const a = $("#a").value.trim(), b = $("#b").value.trim() || a; if (/^\d{4}-\d\d-\d\d$/.test(a) && /^\d{4}-\d\d-\d\d$/.test(b)) { [S.a, S.b] = [a, b].sort(); S.y = +S.a.slice(0, 4); S.m = +S.a.slice(5, 7) - 1; setSel() } };
+        $("#wm").onclick = () => { S.a = `${S.y}-${pad(S.m + 1)}-01`; S.b = `${S.y}-${pad(S.m + 1)}-${pad(new Date(S.y, S.m + 1, 0).getDate())}`; setSel() };
+        $("#py").onclick = () => nav(-1, 0); $("#pm").onclick = () => nav(0, -1); $("#nm").onclick = () => nav(0, 1); $("#ny").onclick = () => nav(1, 0);
+        $("#add").onclick = () => {
+            if (!S.a) return alert("Click a day (or two) on the calendar first."); const b = S.b || S.a;
+            S.periods.push({ name: cname($("#nmn").value) || cname(S.auto) || "Period", from: S.a, to: b }); S.a = S.b = null; $("#nmn").value = ""; $("#a").value = $("#b").value = ""; $("#si").textContent = ""; refresh()
+        };
+        $("#pl").oninput = e => { if (e.target.dataset.i != null) { S.periods[e.target.dataset.i].name = cname(e.target.value) || "Period"; drawPlan() } };
+        $("#pl").onclick = e => { if (e.target.dataset.x != null) { S.periods.splice(e.target.dataset.x, 1); refresh() } };
+        $("#pickw").onclick = () => $("#pick").onclick(); $("#go").onclick = apply; $("#undo").onclick = undo; drawPer();
+    </script>
+</body>
+
+</html>
